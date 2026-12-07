@@ -249,14 +249,21 @@ abstract class Pax_Model_Abstract extends Model_Abstract
         }
 
         // Requete
-        $query = "INSERT INTO {$this->table} (" . implode(', ', $currentAllowedFields) . ') VALUES ' . implode(', ', $values);
+        // colonnes protegees par des backticks (mots reserves MySQL 8 : system, row, rank, ...)
+        $quotedFields = [];
+
+        foreach ($currentAllowedFields as $field) {
+            $quotedFields[] = '`' . $field . '`';
+        }
+
+        $query = "INSERT INTO {$this->table} (" . implode(', ', $quotedFields) . ') VALUES ' . implode(', ', $values);
         // si jamais c une mise a jour
         $updates = [];
 
         foreach ($currentAllowedFields as $field) {
             // ne concerne pas les id qui demeurent
             if ($field !== 'id') {
-                $updates[] = $field . ' = VALUES(' . $field . ')';
+                $updates[] = '`' . $field . '` = VALUES(`' . $field . '`)';
             }
         }
         $query .= ' ON DUPLICATE KEY UPDATE ' . implode(', ', $updates);
