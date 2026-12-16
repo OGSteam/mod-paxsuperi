@@ -51,6 +51,18 @@ if (isset($pub_admin) && $pub_admin === '1') {
     }
 }
 
+// actions de la page etat (purge de la derniere mise a jour / regeneration du jeton)
+if (isset($pub_pax_state_action)) {
+    if ($pub_pax_state_action === 'purge_last_import') {
+        $pax_state_report = Helper::purgeLastImport($setting);
+        $pax_logger->info('Purge de la derniere mise a jour effectuee depuis la page etat');
+    } elseif ($pub_pax_state_action === 'regenerate_token') {
+        Helper::regenerateToken($setting);
+        $pax_state_message = 'Jeton regénéré. Si la page principale du mod est ouverte, rechargez-la avant de relancer le traitement.';
+        $pax_logger->info('Jeton regénéré depuis la page etat');
+    }
+}
+
 switch ($pub_subaction ?? null) {
     case 'admin':
         include MOD_ROOT_VUE . 'admin.php';

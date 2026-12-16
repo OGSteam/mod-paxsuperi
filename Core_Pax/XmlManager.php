@@ -122,27 +122,36 @@ class XmlManager implements XmlManagerInterface
      */
     public function isUpToDate(string $constantName): bool
     {
-        $filename = $this->getFilename($constantName);
-        $filepath = $this->folderSavePath . $filename;
+        $timestamp = $this->getXmlTimestamp($constantName);
 
-        // si pas de fichier
-        if (! file_exists($filepath)) {
+        // si pas de fichier ou timestamp illisible
+        if ($timestamp === 0) {
             return false;
         }
 
-        // récuperation de la date
-        $partialXml = substr($this->getLocalXml($constantName), 0, 300);
-        preg_match('/.*timestamp.\"([0-9]{10}).*/', $partialXml, $matches);
-        $timestamp = $matches[1] ?? 0;
-
         if (Constant::getCst()[$constantName]['isRank']) {
-            $timestamp = Helper::formatageTimestampForRank((int) $timestamp);
+            $timestamp = Helper::formatageTimestampForRank($timestamp);
         }
 
         $validity = Constant::getCst()[$constantName]['validity'] * 3600; // Convertit les heures en secondes
 
-        // var_dump(time() - $timestamp);echo' <br />';
         return (time() - $timestamp) < $validity;
+    }
+
+    // timestamp du fichier xml local, 0 si le fichier est absent ou illisible
+    public function getXmlTimestamp(string $constantName): int
+    {
+        $filepath = $this->getFilePath($constantName);
+
+        if (! file_exists($filepath)) {
+            return 0;
+        }
+
+        // recuperation de la date
+        $partialXml = substr((string) file_get_contents($filepath), 0, 300);
+        preg_match('/timestamp="([0-9]{10})/', $partialXml, $matches);
+
+        return (int) ($matches[1] ?? 0);
     }
 
     /**
