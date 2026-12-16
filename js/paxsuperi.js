@@ -6,9 +6,11 @@ const PaxStepper = {
     isRunning: false,
     stopRequested: false,
     tempo: 1000,
+    token: '',
 
-    init: function(tempo) {
+    init: function(tempo, token) {
         this.tempo = (parseInt(tempo) || 1) * 1000;
+        this.token = token || '';
         this.bindEvents();
     },
 
@@ -60,7 +62,8 @@ const PaxStepper = {
 
     resetAndStart: function() {
         $.post('mod/paxsuperi/Core_Pax/Stepper.php', {
-            action: 'reset_stepper'
+            action: 'reset_stepper',
+            token: this.token
         }, (data) => {
             if (data && data.success) {
                 this.processStep();
@@ -78,7 +81,8 @@ const PaxStepper = {
         if (this.stopRequested) return;
 
         $.post('mod/paxsuperi/Core_Pax/Stepper.php', {
-            action: 'process_step'
+            action: 'process_step',
+            token: this.token
         }, (data) => {
             if (this.stopRequested) return;
 

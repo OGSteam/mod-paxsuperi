@@ -13,6 +13,8 @@ if (! defined('IN_SPYOGAME')) {
     exit('Hacking attempt');
 }
 
+require_once __DIR__ . '/Interfaces/SettingInterface.php';
+
 /**
  * Classe utilitaire pour le module PaxSuperi.
  *
@@ -44,5 +46,30 @@ class Helper
         }
 
         return mktime($temp['hours'], $temp['minutes'], $temp['seconds'], $temp['mon'], $temp['mday'], $temp['year']);
+    }
+
+    /**
+     * Retourne le jeton d'appel du stepper.
+     *
+     * Le jeton est généré aléatoirement et enregistré lors du premier appel
+     * s'il n'existe pas encore. Il est connu uniquement des pages du mod
+     * (page réservée aux admins) et doit accompagner chaque requête
+     * vers Core_Pax/Stepper.php.
+     *
+     * @param SettingInterface $setting Paramètres de configuration du mod
+     *
+     * @return string Jeton d'appel du stepper
+     */
+    public static function getStepperToken(SettingInterface $setting): string
+    {
+        $token = $setting->token;
+
+        // mod_get_option retourne un tableau si l'option n'existe pas encore en base
+        if (! is_string($token) || $token === '' || $token === '0') {
+            $token          = bin2hex(random_bytes(16));
+            $setting->token = $token;
+        }
+
+        return $token;
     }
 }

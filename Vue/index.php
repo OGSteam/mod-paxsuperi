@@ -39,6 +39,6 @@ $setting = Setting::getInstance();
 
 <script>
     $(document).ready(function() {
-        PaxStepper.init(<?php echo (int) $setting->temporisation; ?>);
+        PaxStepper.init(<?php echo (int) $setting->temporisation; ?>, '<?php echo Helper::getStepperToken($setting); ?>');
     });
 </script>

@@ -35,6 +35,16 @@ $setting = $container->make(SettingInterface::class);
  */
 $logger = $container->make(LoggerInterface::class);
 
+// jeton simpliste : seules les pages du mod connaissent le jeton valide
+$pub_token = isset($pub_token) ? (string) $pub_token : '';
+
+if (! hash_equals(Helper::getStepperToken($setting), $pub_token)) {
+    header('Content-Type: application/json');
+    http_response_code(403);
+    echo json_encode(['success' => false, 'error' => 'Jeton invalide ou manquant.']);
+    exit();
+}
+
 /**
  * @var array $state Etat actuel du stepper.
  *

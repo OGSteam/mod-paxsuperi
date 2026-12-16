@@ -69,6 +69,7 @@ class Setting implements SettingInterface
      * - lastRunning : Derniere execution du stepper.
      * - lastRunningSecurity : Derniere execution du stepper pour la securite.
      * - debug : Active ou desactive les logs.
+     * - token : Jeton d'appel du stepper (connu uniquement des pages du mod).
      */
     private array $allowedConf = [
         'pays',
@@ -79,6 +80,7 @@ class Setting implements SettingInterface
         'lastRunning',
         'lastRunningSecurity',
         'debug',
+        'token',
     ];
 
     /**

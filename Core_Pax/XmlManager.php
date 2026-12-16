@@ -136,7 +136,7 @@ class XmlManager implements XmlManagerInterface
         $timestamp = $matches[1] ?? 0;
 
         if (Constant::getCst()[$constantName]['isRank']) {
-            $timestamp = Pax_Helper::formatageTimestampForRank((int) $timestamp);
+            $timestamp = Helper::formatageTimestampForRank((int) $timestamp);
         }
 
         $validity = Constant::getCst()[$constantName]['validity'] * 3600; // Convertit les heures en secondes
